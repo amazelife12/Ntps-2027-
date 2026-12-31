@@ -96,7 +96,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 <footer>照片只在手機上處理，不會上傳</footer>
 </main>
 <script>
-let drawing=[],wishText='',frameStyle='star',lastPhoto=null;
+let drawing=[],wishText='',frameStyle='none',lastPhoto=null;
 (()=>{const t=document.createElement('span');t.textContent='楠';t.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1';document.body.append(t);
  const k=t.getBoundingClientRect().width/100;t.remove();if(k>1.05&&k<2.5)document.documentElement.style.setProperty('--z',(1/k).toFixed(3))})();
 const card=document.getElementById('card'),$=s=>card.querySelector(s),segs=[...document.querySelectorAll('.seg')];
@@ -169,8 +169,7 @@ function fireworksShow(){
  $('.row').append(btn('🎆 再放一次',()=>{timers.forEach(clearTimeout);timers=[];play();later(photoStep,6500)},'alt'),
   btn('📸 去拍照',photoStep))}
 function photoStep(){
- show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>拍好後選合照框，可以一直換效果</p><div class="row" id="frames"></div><p>您畫的煙火會一起入鏡，點一下校舍還能放煙火！</p><div id="out"></div><div class="row"></div>');
- [['⭐ 星星框','star'],['🌰 松果框','pine'],['🌈 彩虹框','rainbow'],['無框','none']].forEach(([t,v])=>{const b=btn(t,()=>{frameStyle=v;sfx.pass();[...$('#frames').children].forEach(x=>x.classList.add('alt'));b.classList.remove('alt');if(lastPhoto)photo(lastPhoto)},v==frameStyle?'':'alt');$('#frames').append(b)});
+ show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>您畫的煙火會一起入鏡，點一下校舍還能放煙火！</p><div id="out"></div><div class="row"></div>');
  $('#ph').onchange=e=>{lastPhoto=e.target.files[0];photo(lastPhoto)};
  $('.row').append(btn('🎆 再放煙火',()=>{sfx.launch();[600,2300].forEach(t=>setTimeout(()=>{shape(drawing);sfx.boom()},t));for(let i=0;i<10;i++)setTimeout(()=>{burst();if(i%2==0)sfx.boom()},i*450)},'alt'),btn('重畫煙火',drawStep,'alt'),btn('再玩一次',()=>{segs.forEach(x=>x.classList.remove('on'));rounds[0]()},'alt'))}
 function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=new Image();
@@ -184,7 +183,6 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
   g.textAlign='center';g.lineJoin='round';g.strokeStyle='#140c35';
   const text=(t,y,size,col)=>{g.font=`900 ${size}px sans-serif`;g.lineWidth=size/8;g.strokeText(t,450,y);g.fillStyle=col;g.fillText(t,450,y)};
   text('2027',260,200,'#ffd34d');text('HAPPY NEW YEAR',340,60,'#fff8ea');
-  if(wishText){g.fillStyle='rgba(20,12,53,.75)';g.beginPath();g.roundRect(180,375,540,64,32);g.fill();text('✨ 我的願望：'+wishText,420,46,'#ffd34d')}
   const cols2=['#ff7fb0','#ffb84d','#5fd68b','#4dc3ff','#c58bff'];
   if(frameStyle!='none')for(let i=0;i<28;i++){const x=25+i*(850/27);[25,1175].forEach(y=>{g.fillStyle=cols2[i%5];
    if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
@@ -194,7 +192,7 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
    if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
    else if(frameStyle=='pine'){g.font='30px sans-serif';g.fillText('🌰',x,y+10)}
    else{g.font='30px sans-serif';g.fillText('⭐',x,y+10)}})}
-  [['a',0],['b',1]].forEach(([n,right])=>{const m=document.querySelector('.sq.'+n+' .wave'),h=360,w=Math.min(330,h*m.naturalWidth/m.naturalHeight),hh=w*m.naturalHeight/m.naturalWidth;g.drawImage(m,right?890-w:10,1135-hh,w,hh)});text('楠梓國小和你一起迎接2027',1178,38,'#fff8ea');
+  [['a',0],['b',1]].forEach(([n,right])=>{const m=document.querySelector('.sq.'+n+' .wave'),h=360,w=Math.min(330,h*m.naturalWidth/m.naturalHeight),hh=w*m.naturalHeight/m.naturalWidth;g.drawImage(m,right?890-w:10,1135-hh,w,hh)});if(wishText){g.fillStyle='rgba(20,12,53,.8)';g.beginPath();g.roundRect(190,1058,520,62,31);g.fill();text('✨ 我的願望：'+wishText,1102,44,'#ffd34d')}text('楠梓國小和你一起迎接2027',1178,38,'#fff8ea');
   const res=new Image();res.alt='加上煙火、松鼠和2027的跨年合照';res.src=c.toDataURL('image/jpeg',.9);res.style.width='100%';
   out.innerHTML='<p>完成！可以儲存或分享這張跨年合照。</p>';out.prepend(res);res.onload=()=>res.scrollIntoView({behavior:'smooth'});for(let i=0;i<5;i++)setTimeout(burst,i*300);
   const row=document.createElement('div');row.className='row';out.append(row);
