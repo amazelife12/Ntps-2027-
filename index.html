@@ -172,7 +172,11 @@ function fireworksShow(){
 function photoStep(){
  show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>您畫的煙火會一起入鏡，點一下校舍還能放煙火！</p><div id="out"></div><div class="row"></div>');
  $('#ph').onchange=e=>{lastPhoto=e.target.files[0];photo(lastPhoto)};
- $('.row').append(btn('🎆 再放煙火',()=>{sfx.launch();[600,2300].forEach(t=>setTimeout(()=>{shape(drawing);sfx.boom()},t));for(let i=0;i<10;i++)setTimeout(()=>{burst();if(i%2==0)sfx.boom()},i*450)},'alt'),btn('重畫煙火',drawStep,'alt'),btn('再玩一次',()=>{segs.forEach(x=>x.classList.remove('on'));rounds[0]()},'alt'))}
+ $('.row').append(btn('🎆 再放煙火',()=>{sfx.launch();[600,2300].forEach(t=>setTimeout(()=>{shape(drawing);sfx.boom()},t));for(let i=0;i<10;i++)setTimeout(()=>{burst();if(i%2==0)sfx.boom()},i*450)},'alt'),btn('重畫煙火',drawStep,'alt'),btn('再玩一次',()=>{segs.forEach(x=>x.classList.remove('on'));rounds[0]()},'alt'),btn('👋 拜拜，離開',goodbye))}
+function goodbye(){cheer();sfx.cheer();for(let i=0;i<6;i++)setTimeout(()=>{burst();sfx.boom()},i*400);
+ show('<h2>👋 拜拜！</h2><p>楠波萬和梓愛你跟你說再見<br>新年快樂，明年見！🎆</p>');
+ document.getElementById('stage').scrollIntoView({behavior:'smooth'});
+ btn('再玩一次',()=>{segs.forEach(x=>x.classList.remove('on'));rounds[0]()})}
 function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=new Image();
  const fail=()=>out.textContent='這張照片打不開，請換一張 JPG 或 PNG。';r.onerror=img.onerror=fail;r.onload=()=>img.src=r.result;r.readAsDataURL(file);
  img.onload=()=>{const c=document.createElement('canvas');c.width=900;c.height=1200;const g=c.getContext('2d');
