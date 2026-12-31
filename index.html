@@ -158,7 +158,16 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
   text('2027',260,200,'#ffd34d');text('HAPPY NEW YEAR',340,60,'#fff8ea');
   [['a',0],['b',1]].forEach(([n,right])=>{const m=document.querySelector('.sq.'+n+' .wave'),h=360,w=Math.min(330,h*m.naturalWidth/m.naturalHeight),hh=w*m.naturalHeight/m.naturalWidth;g.drawImage(m,right?890-w:10,1135-hh,w,hh)});text('楠梓國小和你一起迎接2027',1178,38,'#fff8ea');
   const res=new Image();res.alt='加上煙火、松鼠和2027的跨年合照';res.src=c.toDataURL('image/jpeg',.9);res.style.width='100%';
-  out.innerHTML='<p>長按照片可儲存，或直接截圖。</p>';out.prepend(res);res.onload=()=>res.scrollIntoView({behavior:'smooth'});for(let i=0;i<5;i++)setTimeout(burst,i*300)}}
+  out.innerHTML='<p>完成！可以儲存或分享這張跨年合照。</p>';out.prepend(res);res.onload=()=>res.scrollIntoView({behavior:'smooth'});for(let i=0;i<5;i++)setTimeout(burst,i*300);
+  const row=document.createElement('div');row.className='row';out.append(row);
+  const getFile=()=>new Promise(ok=>c.toBlob(b=>ok(new File([b],'2027跨年合照.jpg',{type:'image/jpeg'})),'image/jpeg',.92));
+  const save=btn('💾 儲存照片',async()=>{const f=await getFile();
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
+   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)});
+  const share=btn('📤 分享照片',async()=>{const f=await getFile();
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'2027跨年合照',text:'楠梓國小和你一起迎接2027！🎆'})}catch(e){}}
+   else alert('這個瀏覽器不支援直接分享，請先儲存照片，再從相簿分享。')},'alt');
+  row.append(save,share)}}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('#out img'))e.preventDefault()});
 const fx=document.getElementById('fx'),x=fx.getContext('2d');let ps=[],run=false;
 const cols=['#c58bff','#ffd34d','#ff7fb0','#7fe3ff'];
