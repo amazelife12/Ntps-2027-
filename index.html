@@ -96,7 +96,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 <footer>照片只在手機上處理，不會上傳</footer>
 </main>
 <script>
-let drawing=[],wishText='',frameStyle='star';
+let drawing=[],wishText='',frameStyle='star',lastPhoto=null;
 (()=>{const t=document.createElement('span');t.textContent='楠';t.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1';document.body.append(t);
  const k=t.getBoundingClientRect().width/100;t.remove();if(k>1.05&&k<2.5)document.documentElement.style.setProperty('--z',(1/k).toFixed(3))})();
 const card=document.getElementById('card'),$=s=>card.querySelector(s),segs=[...document.querySelectorAll('.seg')];
@@ -138,9 +138,9 @@ const rounds=[
 ()=>{title(3,'跨年問答 Quiz','今晚跨年，<br>明年是哪一年？');card.insertAdjacentHTML('beforeend',say('What year is it next year?'));
  ['2025','2027','2072'].forEach(y=>btn(y,function(){if(y=='2027')pass(2);else{this.textContent=y+' ✗';this.className='alt'}}))},
 ()=>hold(3,'能量充電 Power up','兩人各按住一顆松果 3 秒，<br>同時大聲說：','HAPPY NEW YEAR! 新年快樂！'),
-()=>{title(5,'新年願望 Make a wish','每人說出一個新年願望！');card.insertAdjacentHTML('beforeend',say('My wish is… 我的願望是…')+'<input id="wish" maxlength="20" placeholder="寫下願望，會印在合照上（可不填）"><div class="row"></div>');
- const w=$('#wish');['長高高','功課進步','天天開心','身體健康'].forEach(t=>$('.row').append(btn(t,()=>{w.value=t;sfx.pass()},'alt')));
- btn('完成 Done',()=>{wishText=w.value.trim();pass(4)})}
+()=>{title(5,'新年願望 Make a wish','大聲說出你的新年願望！<br>也可以點一個，印在合照上');card.insertAdjacentHTML('beforeend',say('My wish is… 我的願望是…')+'<div class="row"></div>');
+ wishText='';['長高高','天天開心','身體健康'].forEach(t=>{const b=btn(t,()=>{wishText=wishText==t?'':t;sfx.pass();[...$('.row').children].forEach(x=>x.classList.add('alt'));if(wishText)b.classList.remove('alt')},'alt');$('.row').append(b)});
+ btn('完成 Done',()=>pass(4))}
 ];
 function light(i){[[0],[1],[2],[3],[4,5]][i].forEach(k=>segs[k].classList.add('on'))}
 function cheer(){const t=document.getElementById('stage');t.classList.add('cheer');setTimeout(()=>t.classList.remove('cheer'),3000)}
@@ -169,9 +169,9 @@ function fireworksShow(){
  $('.row').append(btn('🎆 再放一次',()=>{timers.forEach(clearTimeout);timers=[];play();later(photoStep,6500)},'alt'),
   btn('📸 去拍照',photoStep))}
 function photoStep(){
- show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><p>先選合照框，再拍照</p><div class="row" id="frames"></div><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>您畫的煙火會一起入鏡，點一下校舍還能放煙火！</p><div id="out"></div><div class="row"></div>');
- [['⭐ 星星框','star'],['🌰 松果框','pine'],['🌈 彩虹框','rainbow'],['無框','none']].forEach(([t,v])=>{const b=btn(t,()=>{frameStyle=v;sfx.pass();[...$('#frames').children].forEach(x=>x.classList.add('alt'));b.classList.remove('alt')},v==frameStyle?'':'alt');$('#frames').append(b)});
- $('#ph').onchange=e=>photo(e.target.files[0]);
+ show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>拍好後選合照框，可以一直換效果</p><div class="row" id="frames"></div><p>您畫的煙火會一起入鏡，點一下校舍還能放煙火！</p><div id="out"></div><div class="row"></div>');
+ [['⭐ 星星框','star'],['🌰 松果框','pine'],['🌈 彩虹框','rainbow'],['無框','none']].forEach(([t,v])=>{const b=btn(t,()=>{frameStyle=v;sfx.pass();[...$('#frames').children].forEach(x=>x.classList.add('alt'));b.classList.remove('alt');if(lastPhoto)photo(lastPhoto)},v==frameStyle?'':'alt');$('#frames').append(b)});
+ $('#ph').onchange=e=>{lastPhoto=e.target.files[0];photo(lastPhoto)};
  $('.row').append(btn('🎆 再放煙火',()=>{sfx.launch();[600,2300].forEach(t=>setTimeout(()=>{shape(drawing);sfx.boom()},t));for(let i=0;i<10;i++)setTimeout(()=>{burst();if(i%2==0)sfx.boom()},i*450)},'alt'),btn('重畫煙火',drawStep,'alt'),btn('再玩一次',()=>{segs.forEach(x=>x.classList.remove('on'));rounds[0]()},'alt'))}
 function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=new Image();
  const fail=()=>out.textContent='這張照片打不開，請換一張 JPG 或 PNG。';r.onerror=img.onerror=fail;r.onload=()=>img.src=r.result;r.readAsDataURL(file);
@@ -184,7 +184,7 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
   g.textAlign='center';g.lineJoin='round';g.strokeStyle='#140c35';
   const text=(t,y,size,col)=>{g.font=`900 ${size}px sans-serif`;g.lineWidth=size/8;g.strokeText(t,450,y);g.fillStyle=col;g.fillText(t,450,y)};
   text('2027',260,200,'#ffd34d');text('HAPPY NEW YEAR',340,60,'#fff8ea');
-  if(wishText)text('✨ 我的願望：'+wishText,420,46,'#ffd34d');
+  if(wishText){g.fillStyle='rgba(20,12,53,.75)';g.beginPath();g.roundRect(180,375,540,64,32);g.fill();text('✨ 我的願望：'+wishText,420,46,'#ffd34d')}
   const cols2=['#ff7fb0','#ffb84d','#5fd68b','#4dc3ff','#c58bff'];
   if(frameStyle!='none')for(let i=0;i<28;i++){const x=25+i*(850/27);[25,1175].forEach(y=>{g.fillStyle=cols2[i%5];
    if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
