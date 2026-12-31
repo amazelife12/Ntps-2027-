@@ -161,7 +161,7 @@ function drawStep(){
  fire.disabled=true;$('.row').append(fire,clear);
  document.body.classList.add('drawing');setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),300)}
 function photoStep(){
- show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><p>先選合照框，再拍照</p><div class="row" id="frames"></div><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>您畫的煙火會一起入鏡，搖搖手機還能放煙火！</p><div id="out"></div><div class="row"></div>');
+ show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><p>先選合照框，再拍照</p><div class="row" id="frames"></div><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>您畫的煙火會一起入鏡，點一下校舍還能放煙火！</p><div id="out"></div><div class="row"></div>');
  [['⭐ 星星框','star'],['🌰 松果框','pine'],['🌈 彩虹框','rainbow']].forEach(([t,v])=>{const b=btn(t,()=>{frameStyle=v;sfx.pass();[...$('#frames').children].forEach(x=>x.classList.add('alt'));b.classList.remove('alt')},v==frameStyle?'':'alt');$('#frames').append(b)});
  $('#ph').onchange=e=>photo(e.target.files[0]);
  $('.row').append(btn('🎆 再放煙火',()=>{sfx.launch();[600,2300].forEach(t=>setTimeout(()=>{shape(drawing);sfx.boom()},t));for(let i=0;i<10;i++)setTimeout(()=>{burst();if(i%2==0)sfx.boom()},i*450)},'alt'),btn('重畫煙火',drawStep,'alt'),btn('再玩一次',()=>{segs.forEach(x=>x.classList.remove('on'));rounds[0]()},'alt'))}
@@ -199,9 +199,8 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
    else alert('這個瀏覽器不支援直接分享，請先儲存照片，再從相簿分享。')},'alt');
   row.append(save,share)}}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('#out img'))e.preventDefault()});
-let lastShake=0;window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a)return;
- const m=Math.hypot(a.x||0,a.y||0,a.z||0),now=Date.now();
- if(m>28&&now-lastShake>900){lastShake=now;burst();sfx.boom()}});
+let lastTap=0;document.getElementById('stage').addEventListener('click',()=>{const now=Date.now();
+ if(now-lastTap>500){lastTap=now;burst();sfx.boom()}});
 const fx=document.getElementById('fx'),x=fx.getContext('2d');let ps=[],run=false;
 const cols=['#c58bff','#ffd34d','#ff7fb0','#7fe3ff'];
 function size(){if(fx.width!=fx.clientWidth||fx.height!=fx.clientHeight){fx.width=fx.clientWidth;fx.height=fx.clientHeight}}
@@ -215,7 +214,7 @@ function go(){if(run)return;run=true;(function f(){x.clearRect(0,0,fx.width,fx.h
  for(const p of ps){if(p.drag){p.vx*=p.drag;p.vy*=p.drag}p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;x.globalAlpha=Math.min(1,p.l/30);x.fillStyle=p.h==null?p.col:`hsl(${(p.h+p.l*4)%360},100%,65%)`;x.beginPath();x.arc(p.x,p.y,p.h==null?2.4:2.8,0,7);x.fill()}
  if(ps.length)requestAnimationFrame(f);else run=false})()}
 show('<h2>幫楠波萬和梓愛你<br>點亮楠梓！</h2><p>和家人朋友一起過 5 關，<br>全亮就放煙火！</p>');
-btn('開始闖關',()=>{ac();if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{});rounds[0]()});
+btn('開始闖關',()=>{ac();rounds[0]()});
 </script>
 </body>
 </html>
