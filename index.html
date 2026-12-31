@@ -90,7 +90,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 <canvas id="fx"></canvas>
 </div>
 <section id="card" aria-live="polite"></section>
-<footer>不用登入。<br>照片只在您的手機上處理，不會上傳或儲存</footer>
+<footer>照片只在手機上處理，不會上傳</footer>
 </main>
 <script>
 let drawing=[];
@@ -187,7 +187,7 @@ function shape(pts){size();const step=Math.max(1,pts.length/300|0);
 function go(){if(run)return;run=true;(function f(){x.clearRect(0,0,fx.width,fx.height);ps=ps.filter(p=>p.l-->0);
  for(const p of ps){if(p.drag){p.vx*=p.drag;p.vy*=p.drag}p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;x.globalAlpha=Math.min(1,p.l/30);x.fillStyle=p.h==null?p.col:`hsl(${(p.h+p.l*4)%360},100%,65%)`;x.beginPath();x.arc(p.x,p.y,p.h==null?2.4:2.8,0,7);x.fill()}
  if(ps.length)requestAnimationFrame(f);else run=false})()}
-show('<h2>幫楠波萬和梓愛你<br>點亮楠梓！</h2><p>和家人朋友一起過 5 關，<br>全亮就放煙火。<br>大約 5 分鐘。</p>');
+show('<h2>幫楠波萬和梓愛你<br>點亮楠梓！</h2><p>和家人朋友一起過 5 關，<br>全亮就放煙火！</p>');
 btn('開始闖關',()=>rounds[0]());
 </script>
 </body>
