@@ -48,6 +48,9 @@ footer{text-align:center;color:var(--mute);font-size:calc(13px*var(--z,1));margi
 .bub{position:absolute;bottom:202px;left:50%;translate:-50%;white-space:nowrap;background:#fff;color:#241200;font-weight:700;border-radius:16px;padding:4px 12px;display:none;z-index:2}
 .bub::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
 .thanks .bub{display:block}
+#stage.cheer .sq{animation:dance .45s ease-in-out infinite alternate}
+#stage.cheer .sq.b{animation-delay:-.22s}
+@keyframes dance{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-18px) rotate(4deg)}}
 #stage .a .pup{transform:scaleX(-1)}
 .pup .mouth{animation:mo 1.4s linear infinite}.b .mouth{animation-delay:-.7s}
 @keyframes mo{0%,44%,100%{opacity:0}50%,94%{opacity:1}}
@@ -93,7 +96,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 <footer>照片只在手機上處理，不會上傳</footer>
 </main>
 <script>
-let drawing=[];
+let drawing=[],wishText='',frameStyle='star';
 (()=>{const t=document.createElement('span');t.textContent='楠';t.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1';document.body.append(t);
  const k=t.getBoundingClientRect().width/100;t.remove();if(k>1.05&&k<2.5)document.documentElement.style.setProperty('--z',(1/k).toFixed(3))})();
 const card=document.getElementById('card'),$=s=>card.querySelector(s),segs=[...document.querySelectorAll('.seg')];
@@ -102,7 +105,15 @@ const show=h=>{timers.forEach(clearTimeout);timers=[];card.innerHTML=h;document.
 const later=(f,t)=>timers.push(setTimeout(f,t));
 const btn=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;card.append(b);return b};
 const title=(n,t,d)=>show(`<h2>第 ${n} 關・${t.replace(/ (?=[A-Z])/,'<br>')}</h2><p>${d}</p>`);
-function pass(i){light(i);cheer();show(`<h2>亮燈成功！🌰</h2><p>楠梓亮了 ${i+1} / 5</p>`);btn(i<4?'下一關 Next':'準備倒數',()=>i<4?rounds[i+1]():countdown())}
+let AC;const ac=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC};
+const tone=(f,t=0,d=.25,type='sine',v=.18)=>{try{const a=ac(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d)}catch(e){}};
+const noise=(t=0,d=.5,v=.25)=>{try{const a=ac(),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const g=a.createGain();g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t)}catch(e){}};
+const sfx={pass(){[659,784,1047].forEach((f,i)=>tone(f,i*.12,.35,'triangle',.2))},
+ beep(hi){tone(hi?1319:880,0,hi?.6:.25,'sine',.22)},
+ cheer(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.16,.45,'triangle',.2));noise(.1,.8,.12);noise(.7,.9,.12)},
+ boom(t=0){noise(t,.7,.3);tone(90,t,.5,'sine',.25)},
+ launch(){try{const a=ac(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime;o.type='sine';o.frequency.setValueAtTime(400,s);o.frequency.exponentialRampToValueAtTime(1800,s+.5);g.gain.setValueAtTime(.08,s);g.gain.exponentialRampToValueAtTime(.001,s+.55);o.connect(g).connect(a.destination);o.start(s);o.stop(s+.55)}catch(e){}}};
+function pass(i){light(i);cheer();sfx.pass();show(`<h2>亮燈成功！🌰</h2><p>楠梓亮了 ${i+1} / 5</p>`);btn(i<4?'下一關 Next':'準備倒數',()=>i<4?rounds[i+1]():countdown())}
 const say=t=>`<p class="en">${t}</p>`;
 function hold(i,head,desc,en){title(i+1,head,desc);card.insertAdjacentHTML('beforeend',say(en));
  let done=false,tick;const down=[false,false],bs=[];const info=document.createElement('p');info.textContent='兩顆一起按住';
@@ -127,14 +138,16 @@ const rounds=[
 ()=>{title(3,'跨年問答 Quiz','今晚跨年，<br>明年是哪一年？');card.insertAdjacentHTML('beforeend',say('What year is it next year?'));
  ['2025','2027','2072'].forEach(y=>btn(y,function(){if(y=='2027')pass(2);else{this.textContent=y+' ✗';this.className='alt'}}))},
 ()=>hold(3,'能量充電 Power up','兩人各按住一顆松果 3 秒，<br>同時大聲說：','HAPPY NEW YEAR! 新年快樂！'),
-()=>{title(5,'新年願望 Make a wish','每人說出一個新年願望！');card.insertAdjacentHTML('beforeend',say('My wish is… 我的願望是…'));btn('完成 Done',()=>pass(4))}
+()=>{title(5,'新年願望 Make a wish','每人說出一個新年願望！');card.insertAdjacentHTML('beforeend',say('My wish is… 我的願望是…')+'<input id="wish" maxlength="20" placeholder="寫下願望，會印在合照上（可不填）"><div class="row"></div>');
+ const w=$('#wish');['長高高','功課進步','天天開心','身體健康'].forEach(t=>$('.row').append(btn(t,()=>{w.value=t;sfx.pass()},'alt')));
+ btn('完成 Done',()=>{wishText=w.value.trim();pass(4)})}
 ];
 function light(i){[[0],[1],[2],[3],[4,5]][i].forEach(k=>segs[k].classList.add('on'))}
 function cheer(){const t=document.getElementById('stage');t.classList.add('cheer');setTimeout(()=>t.classList.remove('cheer'),3000)}
-function countdown(){show('<h2>大家一起倒數</h2><p class="big" id="n">3</p>');
- later(()=>$('#n').textContent='2',1000);later(()=>$('#n').textContent='1',2000);later(finale,3000)}
+function countdown(){show('<h2>大家一起倒數</h2><p class="big" id="n">3</p>');sfx.beep();
+ later(()=>{$('#n').textContent='2';sfx.beep()},1000);later(()=>{$('#n').textContent='1';sfx.beep()},2000);later(finale,3000)}
 function finale(){
- cheer();for(let i=0;i<8;i++)setTimeout(()=>burst(),i*350);drawStep()}
+ cheer();sfx.beep(1);sfx.cheer();for(let i=0;i<8;i++)setTimeout(()=>{burst();sfx.boom()},i*350);drawStep()}
 function drawStep(){
  show('<h2>新年快樂！🎆</h2><p class="step">步驟 1／2・畫煙火</p><p>在下面畫好，再按「發射煙火」</p><div class="row"></div><canvas id="pad" width="560" height="560" aria-label="畫煙火的畫板"></canvas>');
  const pad=$('#pad'),c=pad.getContext('2d');let pts=[],on=false,hue=0,last;drawing=[];c.scale(2,2);c.lineWidth=2.5;c.lineCap='round';
@@ -143,12 +156,13 @@ function drawStep(){
  pad.onpointerdown=e=>{on=true;pad.setPointerCapture(e.pointerId);last=xy(e);pts.push(last)};
  pad.onpointermove=e=>{if(!on)return;const p=xy(e);hue+=6;c.strokeStyle=`hsl(${hue%360},100%,65%)`;c.beginPath();c.moveTo(...last);c.lineTo(...p);c.stroke();if(Math.hypot(p[0]-last[0],p[1]-last[1])>2)pts.push(p);last=p;fire.disabled=pts.length<3};
  pad.onpointerup=pad.onpointercancel=()=>on=false;
- const fire=btn('🚀 發射煙火',()=>{drawing=pts.slice();photoStep();document.getElementById('stage').scrollIntoView({behavior:'smooth'});[600,2300].forEach(t=>setTimeout(shape,t,drawing));for(let i=0;i<10;i++)setTimeout(burst,i*450)});
+ const fire=btn('🚀 發射煙火',()=>{drawing=pts.slice();sfx.launch();if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{});photoStep();document.getElementById('stage').scrollIntoView({behavior:'smooth'});[600,2300].forEach(t=>setTimeout(()=>{shape(drawing);sfx.boom()},t));for(let i=0;i<10;i++)setTimeout(()=>{burst();if(i%2==0)sfx.boom()},i*450)});
  const clear=btn('清除',()=>{pts=[];fire.disabled=true;c.clearRect(0,0,280,280)},'alt');
  fire.disabled=true;$('.row').append(fire,clear);
  document.body.classList.add('drawing');setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),300)}
 function photoStep(){
- show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>您畫的煙火會一起入鏡</p><div id="out"></div><div class="row"></div>');
+ show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><p>先選合照框，再拍照</p><div class="row" id="frames"></div><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>您畫的煙火會一起入鏡，搖搖手機還能放煙火！</p><div id="out"></div><div class="row"></div>');
+ [['⭐ 星星框','star'],['🌰 松果框','pine'],['🌈 彩虹框','rainbow']].forEach(([t,v])=>{const b=btn(t,()=>{frameStyle=v;sfx.pass();[...$('#frames').children].forEach(x=>x.classList.add('alt'));b.classList.remove('alt')},v==frameStyle?'':'alt');$('#frames').append(b)});
  $('#ph').onchange=e=>photo(e.target.files[0]);
  $('.row').append(btn('重畫煙火',drawStep,'alt'),btn('再玩一次',()=>{segs.forEach(x=>x.classList.remove('on'));rounds[0]()},'alt'))}
 function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=new Image();
@@ -162,6 +176,16 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
   g.textAlign='center';g.lineJoin='round';g.strokeStyle='#140c35';
   const text=(t,y,size,col)=>{g.font=`900 ${size}px sans-serif`;g.lineWidth=size/8;g.strokeText(t,450,y);g.fillStyle=col;g.fillText(t,450,y)};
   text('2027',260,200,'#ffd34d');text('HAPPY NEW YEAR',340,60,'#fff8ea');
+  if(wishText)text('✨ 我的願望：'+wishText,420,46,'#ffd34d');
+  const cols2=['#ff7fb0','#ffb84d','#5fd68b','#4dc3ff','#c58bff'];
+  for(let i=0;i<28;i++){const x=25+i*(850/27);[25,1175].forEach(y=>{g.fillStyle=cols2[i%5];
+   if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
+   else if(frameStyle=='pine'){g.font='30px sans-serif';g.fillText('🌰',x,y+10)}
+   else{g.font='30px sans-serif';g.fillText('⭐',x,y+10)}})}
+  for(let i=1;i<36;i++){const y=25+i*(1150/36);[25,875].forEach(x=>{g.fillStyle=cols2[i%5];
+   if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
+   else if(frameStyle=='pine'){g.font='30px sans-serif';g.fillText('🌰',x,y+10)}
+   else{g.font='30px sans-serif';g.fillText('⭐',x,y+10)}})}
   [['a',0],['b',1]].forEach(([n,right])=>{const m=document.querySelector('.sq.'+n+' .wave'),h=360,w=Math.min(330,h*m.naturalWidth/m.naturalHeight),hh=w*m.naturalHeight/m.naturalWidth;g.drawImage(m,right?890-w:10,1135-hh,w,hh)});text('楠梓國小和你一起迎接2027',1178,38,'#fff8ea');
   const res=new Image();res.alt='加上煙火、松鼠和2027的跨年合照';res.src=c.toDataURL('image/jpeg',.9);res.style.width='100%';
   out.innerHTML='<p>完成！可以儲存或分享這張跨年合照。</p>';out.prepend(res);res.onload=()=>res.scrollIntoView({behavior:'smooth'});for(let i=0;i<5;i++)setTimeout(burst,i*300);
@@ -175,6 +199,9 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
    else alert('這個瀏覽器不支援直接分享，請先儲存照片，再從相簿分享。')},'alt');
   row.append(save,share)}}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('#out img'))e.preventDefault()});
+let lastShake=0;window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a)return;
+ const m=Math.hypot(a.x||0,a.y||0,a.z||0),now=Date.now();
+ if(m>28&&now-lastShake>900){lastShake=now;burst();sfx.boom()}});
 const fx=document.getElementById('fx'),x=fx.getContext('2d');let ps=[],run=false;
 const cols=['#c58bff','#ffd34d','#ff7fb0','#7fe3ff'];
 function size(){if(fx.width!=fx.clientWidth||fx.height!=fx.clientHeight){fx.width=fx.clientWidth;fx.height=fx.clientHeight}}
@@ -188,7 +215,7 @@ function go(){if(run)return;run=true;(function f(){x.clearRect(0,0,fx.width,fx.h
  for(const p of ps){if(p.drag){p.vx*=p.drag;p.vy*=p.drag}p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;x.globalAlpha=Math.min(1,p.l/30);x.fillStyle=p.h==null?p.col:`hsl(${(p.h+p.l*4)%360},100%,65%)`;x.beginPath();x.arc(p.x,p.y,p.h==null?2.4:2.8,0,7);x.fill()}
  if(ps.length)requestAnimationFrame(f);else run=false})()}
 show('<h2>幫楠波萬和梓愛你<br>點亮楠梓！</h2><p>和家人朋友一起過 5 關，<br>全亮就放煙火！</p>');
-btn('開始闖關',()=>rounds[0]());
+btn('開始闖關',()=>{ac();rounds[0]()});
 </script>
 </body>
 </html>
