@@ -137,7 +137,7 @@ function drawStep(){
  pad.onpointerdown=e=>{on=true;pad.setPointerCapture(e.pointerId);last=xy(e);pts.push(last)};
  pad.onpointermove=e=>{if(!on)return;const p=xy(e);hue+=6;c.strokeStyle=`hsl(${hue%360},100%,65%)`;c.beginPath();c.moveTo(...last);c.lineTo(...p);c.stroke();if(Math.hypot(p[0]-last[0],p[1]-last[1])>2)pts.push(p);last=p;fire.disabled=pts.length<3};
  pad.onpointerup=pad.onpointercancel=()=>on=false;
- const fire=btn('🚀 發射煙火',()=>{drawing=pts.slice();photoStep();document.getElementById('stage').scrollIntoView({behavior:'smooth'});[600,2300].forEach(t=>setTimeout(shape,t,drawing))});
+ const fire=btn('🚀 發射煙火',()=>{drawing=pts.slice();photoStep();document.getElementById('stage').scrollIntoView({behavior:'smooth'});[600,2300].forEach(t=>setTimeout(shape,t,drawing));for(let i=0;i<10;i++)setTimeout(burst,i*450)});
  const clear=btn('清除',()=>{pts=[];fire.disabled=true;c.clearRect(0,0,280,280)},'alt');
  fire.disabled=true;$('.row').append(fire,clear);
  document.body.classList.add('drawing');setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),300)}
