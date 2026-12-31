@@ -113,7 +113,7 @@ const sfx={pass(){[659,784,1047].forEach((f,i)=>tone(f,i*.12,.35,'triangle',.2))
  cheer(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.16,.45,'triangle',.2));noise(.1,.8,.12);noise(.7,.9,.12)},
  boom(t=0){noise(t,.7,.3);tone(90,t,.5,'sine',.25)},
  launch(){try{const a=ac(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime;o.type='sine';o.frequency.setValueAtTime(400,s);o.frequency.exponentialRampToValueAtTime(1800,s+.5);g.gain.setValueAtTime(.08,s);g.gain.exponentialRampToValueAtTime(.001,s+.55);o.connect(g).connect(a.destination);o.start(s);o.stop(s+.55)}catch(e){}}};
-function pass(i){light(i);cheer();sfx.pass();show(`<h2>亮燈成功！🌰</h2><p>楠梓亮了 ${i+1} / 5</p>`);btn(i<4?'下一關 Next':'準備倒數',()=>i<4?rounds[i+1]():countdown())}
+function pass(i){light(i);cheer();sfx.pass();show(`<h2>亮燈成功！🌰</h2><p>楠梓亮了 ${i+1} / 5</p>`);btn(i<4?'下一關 Next':'畫煙火',()=>i<4?rounds[i+1]():drawStep())}
 const say=t=>`<p class="en">${t}</p>`;
 function hold(i,head,desc,en){title(i+1,head,desc);card.insertAdjacentHTML('beforeend',say(en));
  let done=false,tick;const down=[false,false],bs=[];const info=document.createElement('p');info.textContent='兩顆一起按住';
@@ -147,21 +147,21 @@ function cheer(){const t=document.getElementById('stage');t.classList.add('cheer
 function countdown(){show('<h2>大家一起倒數</h2><p class="big" id="n">3</p>');sfx.beep();
  later(()=>{$('#n').textContent='2';sfx.beep()},1000);later(()=>{$('#n').textContent='1';sfx.beep()},2000);later(finale,3000)}
 function finale(){
- cheer();sfx.beep(1);sfx.cheer();for(let i=0;i<8;i++)setTimeout(()=>{burst();sfx.boom()},i*350);drawStep()}
+ cheer();sfx.beep(1);sfx.cheer();fireworksShow()}
 function drawStep(){
- show('<h2>新年快樂！🎆</h2><p class="step">步驟 1／2・畫煙火</p><p>在下面畫好，再按「發射煙火」</p><div class="row"></div><canvas id="pad" width="560" height="560" aria-label="畫煙火的畫板"></canvas>');
+ show('<h2>畫你自己的煙火！🎨</h2><p class="step">步驟 1／2・畫煙火</p><p>在下面畫好，再按「準備倒數」，倒數完就發射</p><div class="row"></div><canvas id="pad" width="560" height="560" aria-label="畫煙火的畫板"></canvas>');
  const pad=$('#pad'),c=pad.getContext('2d');let pts=[],on=false,hue=0,last;drawing=[];c.scale(2,2);c.lineWidth=2.5;c.lineCap='round';
  pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
  const xy=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*280/r.width,(e.clientY-r.top)*280/r.height]};
  pad.onpointerdown=e=>{on=true;pad.setPointerCapture(e.pointerId);last=xy(e);pts.push(last)};
  pad.onpointermove=e=>{if(!on)return;const p=xy(e);hue+=6;c.strokeStyle=`hsl(${hue%360},100%,65%)`;c.beginPath();c.moveTo(...last);c.lineTo(...p);c.stroke();if(Math.hypot(p[0]-last[0],p[1]-last[1])>2)pts.push(p);last=p;fire.disabled=pts.length<3};
  pad.onpointerup=pad.onpointercancel=()=>on=false;
- const fire=btn('🚀 發射煙火',()=>{drawing=pts.slice();fireworksShow()});
+ const fire=btn('🚀 準備倒數',()=>{drawing=pts.slice();countdown()});
  const clear=btn('清除',()=>{pts=[];fire.disabled=true;c.clearRect(0,0,280,280)},'alt');
  fire.disabled=true;$('.row').append(fire,clear);
  document.body.classList.add('drawing');setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),300)}
 function fireworksShow(){
- show('<h2>🎆 煙火秀開始！</h2><p>這是你畫的煙火，點一下校舍也能放煙火</p><div class="row"></div>');
+ show('<h2>新年快樂！🎆</h2><p>這是你畫的煙火，點一下校舍也能放煙火</p><div class="row"></div>');
  document.getElementById('stage').scrollIntoView({behavior:'smooth'});
  const play=()=>{sfx.launch();[600,2300].forEach(t=>setTimeout(()=>{shape(drawing);sfx.boom()},t));
   for(let i=0;i<10;i++)setTimeout(()=>{burst();if(i%2==0)sfx.boom()},i*450)};
@@ -170,14 +170,14 @@ function fireworksShow(){
   btn('📸 去拍照',photoStep))}
 function photoStep(){
  show('<p class="step">步驟 2／2・Photo time</p><h2>📸 來拍跨年合照！</h2><p>先選合照框，再拍照</p><div class="row" id="frames"></div><label class="pick">拍照／選照片<input id="ph" type="file" accept="image/*"></label><p>您畫的煙火會一起入鏡，點一下校舍還能放煙火！</p><div id="out"></div><div class="row"></div>');
- [['⭐ 星星框','star'],['🌰 松果框','pine'],['🌈 彩虹框','rainbow']].forEach(([t,v])=>{const b=btn(t,()=>{frameStyle=v;sfx.pass();[...$('#frames').children].forEach(x=>x.classList.add('alt'));b.classList.remove('alt')},v==frameStyle?'':'alt');$('#frames').append(b)});
+ [['⭐ 星星框','star'],['🌰 松果框','pine'],['🌈 彩虹框','rainbow'],['無框','none']].forEach(([t,v])=>{const b=btn(t,()=>{frameStyle=v;sfx.pass();[...$('#frames').children].forEach(x=>x.classList.add('alt'));b.classList.remove('alt')},v==frameStyle?'':'alt');$('#frames').append(b)});
  $('#ph').onchange=e=>photo(e.target.files[0]);
  $('.row').append(btn('🎆 再放煙火',()=>{sfx.launch();[600,2300].forEach(t=>setTimeout(()=>{shape(drawing);sfx.boom()},t));for(let i=0;i<10;i++)setTimeout(()=>{burst();if(i%2==0)sfx.boom()},i*450)},'alt'),btn('重畫煙火',drawStep,'alt'),btn('再玩一次',()=>{segs.forEach(x=>x.classList.remove('on'));rounds[0]()},'alt'))}
 function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=new Image();
  const fail=()=>out.textContent='這張照片打不開，請換一張 JPG 或 PNG。';r.onerror=img.onerror=fail;r.onload=()=>img.src=r.result;r.readAsDataURL(file);
  img.onload=()=>{const c=document.createElement('canvas');c.width=900;c.height=1200;const g=c.getContext('2d');
   const k=Math.max(900/img.width,1200/img.height);g.drawImage(img,(900-img.width*k)/2,(1200-img.height*k)/2,img.width*k,img.height*k);
-  [[150,190,'#c58bff'],[750,170,'#ffd34d'],[450,100,'#ff7fb0'],[90,480,'#7fe3ff'],[820,450,'#ff7fb0']].forEach(([x,y,col])=>{g.strokeStyle=g.fillStyle=col;g.lineWidth=5;g.lineCap='round';
+  [[150,170,'#c58bff'],[750,150,'#ffd34d'],[450,90,'#ff7fb0']].forEach(([x,y,col])=>{g.strokeStyle=g.fillStyle=col;g.lineWidth=5;g.lineCap='round';
    for(let i=0;i<24;i++){const a=i/24*6.283,d=i%2?125:90;g.beginPath();g.moveTo(x+Math.cos(a)*35,y+Math.sin(a)*35);g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d);g.stroke();g.beginPath();g.arc(x+Math.cos(a)*(d+18),y+Math.sin(a)*(d+18),5,0,7);g.fill()}});
   if(drawing.length){[[170,520],[730,520]].forEach(([cx,cy],n)=>drawing.forEach((p,i)=>{const col=`hsl(${(i*360/drawing.length+n*120)%360},100%,62%)`,px=cx+(p[0]-140)*1.05,py=cy+(p[1]-140)*1.05;
    g.shadowColor=col;g.shadowBlur=18;g.fillStyle=col;g.beginPath();g.arc(px,py,4,0,7);g.fill()}));g.shadowBlur=0}
@@ -186,11 +186,11 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
   text('2027',260,200,'#ffd34d');text('HAPPY NEW YEAR',340,60,'#fff8ea');
   if(wishText)text('✨ 我的願望：'+wishText,420,46,'#ffd34d');
   const cols2=['#ff7fb0','#ffb84d','#5fd68b','#4dc3ff','#c58bff'];
-  for(let i=0;i<28;i++){const x=25+i*(850/27);[25,1175].forEach(y=>{g.fillStyle=cols2[i%5];
+  if(frameStyle!='none')for(let i=0;i<28;i++){const x=25+i*(850/27);[25,1175].forEach(y=>{g.fillStyle=cols2[i%5];
    if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
    else if(frameStyle=='pine'){g.font='30px sans-serif';g.fillText('🌰',x,y+10)}
    else{g.font='30px sans-serif';g.fillText('⭐',x,y+10)}})}
-  for(let i=1;i<36;i++){const y=25+i*(1150/36);[25,875].forEach(x=>{g.fillStyle=cols2[i%5];
+  if(frameStyle!='none')for(let i=1;i<36;i++){const y=25+i*(1150/36);[25,875].forEach(x=>{g.fillStyle=cols2[i%5];
    if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
    else if(frameStyle=='pine'){g.font='30px sans-serif';g.fillText('🌰',x,y+10)}
    else{g.font='30px sans-serif';g.fillText('⭐',x,y+10)}})}
