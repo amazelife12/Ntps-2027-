@@ -98,6 +98,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </main>
 <script>
 let drawing=[],wishText='',frameStyle='none',lastPhoto=null;
+const _now=new Date(),Y=_now.getMonth()==11?_now.getFullYear()+1:_now.getFullYear();
+document.title=Y+' 點亮楠梓';document.querySelector('header h1').textContent=Y+' 點亮楠梓';
 (()=>{const t=document.createElement('span');t.textContent='楠';t.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1';document.body.append(t);
  const k=t.getBoundingClientRect().width/100;t.remove();if(k>1.05&&k<2.5)document.documentElement.style.setProperty('--z',(1/k).toFixed(3))})();
 const card=document.getElementById('card'),$=s=>card.querySelector(s),segs=[...document.querySelectorAll('.seg')];
@@ -136,8 +138,8 @@ const rounds=[
   b.onclick=()=>{if(found)return;if(i!=at){b.textContent='🍂';return}found=true;b.textContent='🌰';cheer();
    later(()=>{show('<p class="big">Good job!</p><p>找到松果了！</p>');light(1);cheer();const st=document.getElementById('stage');st.classList.add('thanks');st.scrollIntoView({behavior:'smooth'});
     btn('下一關 Next',()=>{st.classList.remove('thanks');rounds[2]()})},500)};g.append(b)}},
-()=>{title(3,'跨年問答 Quiz','今晚跨年，<br>明年是哪一年？');card.insertAdjacentHTML('beforeend',say('What year is it next year?'));
- ['2025','2027','2072'].forEach(y=>btn(y,function(){if(y=='2027')pass(2);else{this.textContent=y+' ✗';this.className='alt'}}))},
+()=>{title(3,'跨年問答 Quiz','今年是哪一年？');card.insertAdjacentHTML('beforeend',say('What year is it this year?'));
+ [Y-2,Y,Y+45].forEach(y=>btn(String(y),function(){if(y==Y)pass(2);else{this.textContent=y+' ✗';this.className='alt'}}))},
 ()=>hold(3,'能量充電 Power up','兩人各按住一顆松果 3 秒，<br>同時大聲說：','HAPPY NEW YEAR! 新年快樂！'),
 ()=>{title(5,'新年願望 Make a wish','大聲說出你的新年願望！<br>可以自己寫，或點一個，印在合照上');card.insertAdjacentHTML('beforeend',say('My wish is… 我的願望是…')+'<input id="wish" maxlength="12" placeholder="自己寫願望（可不填）"><div class="row"></div>');
  wishText='';const w=$('#wish');['長高高','天天開心','身體健康'].forEach(t=>{const b=btn(t,()=>{w.value=w.value==t?'':t;sfx.pass();[...$('.row').children].forEach(x=>x.classList.add('alt'));if(w.value)b.classList.remove('alt')},'alt');$('.row').append(b)});
@@ -187,7 +189,7 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
    g.shadowColor=col;g.shadowBlur=18;g.fillStyle=col;g.beginPath();g.arc(px,py,4,0,7);g.fill()}));g.shadowBlur=0}
   g.textAlign='center';g.lineJoin='round';g.strokeStyle='#140c35';
   const text=(t,y,size,col)=>{g.font=`900 ${size}px sans-serif`;g.lineWidth=size/8;g.strokeText(t,450,y);g.fillStyle=col;g.fillText(t,450,y)};
-  text('2027',260,200,'#ffd34d');text('HAPPY NEW YEAR',340,60,'#fff8ea');
+  text(String(Y),260,200,'#ffd34d');text('HAPPY NEW YEAR',340,60,'#fff8ea');
   const cols2=['#ff7fb0','#ffb84d','#5fd68b','#4dc3ff','#c58bff'];
   if(frameStyle!='none')for(let i=0;i<28;i++){const x=25+i*(850/27);[25,1175].forEach(y=>{g.fillStyle=cols2[i%5];
    if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
@@ -197,16 +199,16 @@ function photo(file){if(!file)return;const out=$('#out'),r=new FileReader(),img=
    if(frameStyle=='rainbow'){g.beginPath();g.arc(x,y,13,0,7);g.fill()}
    else if(frameStyle=='pine'){g.font='30px sans-serif';g.fillText('🌰',x,y+10)}
    else{g.font='30px sans-serif';g.fillText('⭐',x,y+10)}})}
-  [['a',0],['b',1]].forEach(([n,right])=>{const m=document.querySelector('.sq.'+n+' .wave'),h=360,w=Math.min(330,h*m.naturalWidth/m.naturalHeight),hh=w*m.naturalHeight/m.naturalWidth;g.drawImage(m,right?890-w:10,1135-hh,w,hh)});if(wishText){const wt='✨ 我的願望：'+wishText,ww=Math.min(860,wt.length*46+50);g.fillStyle='rgba(20,12,53,.8)';g.beginPath();g.roundRect(450-ww/2,1058,ww,62,31);g.fill();text(wt,1102,44,'#ffd34d')}text('楠梓國小和你一起迎接2027',1178,38,'#fff8ea');
-  const res=new Image();res.alt='加上煙火、松鼠和2027的跨年合照';res.src=c.toDataURL('image/jpeg',.9);res.style.width='100%';
+  [['a',0],['b',1]].forEach(([n,right])=>{const m=document.querySelector('.sq.'+n+' .wave'),h=360,w=Math.min(330,h*m.naturalWidth/m.naturalHeight),hh=w*m.naturalHeight/m.naturalWidth;g.drawImage(m,right?890-w:10,1135-hh,w,hh)});if(wishText){const wt='✨ 我的願望：'+wishText,ww=Math.min(860,wt.length*46+50);g.fillStyle='rgba(20,12,53,.8)';g.beginPath();g.roundRect(450-ww/2,1058,ww,62,31);g.fill();text(wt,1102,44,'#ffd34d')}text('楠梓國小和你一起迎接'+Y,1178,38,'#fff8ea');
+  const res=new Image();res.alt='加上煙火、松鼠和'+Y+'的跨年合照';res.src=c.toDataURL('image/jpeg',.9);res.style.width='100%';
   out.innerHTML='<p>完成！可以儲存或分享這張跨年合照。</p>';out.prepend(res);res.onload=()=>res.scrollIntoView({behavior:'smooth'});for(let i=0;i<5;i++)setTimeout(burst,i*300);
   const row=document.createElement('div');row.className='row';out.append(row);
-  const getFile=()=>new Promise(ok=>c.toBlob(b=>ok(new File([b],'2027跨年合照.jpg',{type:'image/jpeg'})),'image/jpeg',.92));
+  const getFile=()=>new Promise(ok=>c.toBlob(b=>ok(new File([b],Y+'跨年合照.jpg',{type:'image/jpeg'})),'image/jpeg',.92));
   const save=btn('💾 儲存照片',async()=>{const f=await getFile();
    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)});
   const share=btn('📤 分享照片',async()=>{const f=await getFile();
-   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'2027跨年合照',text:'楠梓國小和你一起迎接2027！🎆'})}catch(e){}}
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:Y+'跨年合照',text:'楠梓國小和你一起迎接'+Y+'！🎆'})}catch(e){}}
    else alert('這個瀏覽器不支援直接分享，請先儲存照片，再從相簿分享。')},'alt');
   row.append(save,share)}}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('#out img'))e.preventDefault()});
