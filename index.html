@@ -138,7 +138,7 @@ const rounds=[
   b.onclick=()=>{if(found)return;if(i!=at){b.textContent='🍂';return}found=true;b.textContent='🌰';cheer();
    later(()=>{show('<p class="big">Good job!</p><p>找到松果了！</p>');light(1);cheer();const st=document.getElementById('stage');st.classList.add('thanks');st.scrollIntoView({behavior:'smooth'});
     btn('下一關 Next',()=>{st.classList.remove('thanks');rounds[2]()})},500)};g.append(b)}},
-()=>{title(3,'跨年問答 Quiz','今年是哪一年？');card.insertAdjacentHTML('beforeend',say('What year is it this year?'));
+()=>{title(3,'跨年問答 Quiz','今年是哪一年？');card.insertAdjacentHTML('beforeend',say('What year is it?'));
  [Y-2,Y,Y+45].forEach(y=>btn(String(y),function(){if(y==Y)pass(2);else{this.textContent=y+' ✗';this.className='alt'}}))},
 ()=>hold(3,'能量充電 Power up','兩人各按住一顆松果 3 秒，<br>同時大聲說：','HAPPY NEW YEAR! 新年快樂！'),
 ()=>{title(5,'新年願望 Make a wish','大聲說出你的新年願望！<br>可以自己寫，或點一個，印在合照上');card.insertAdjacentHTML('beforeend',say('My wish is… 我的願望是…')+'<input id="wish" maxlength="12" placeholder="自己寫願望（可不填）"><div class="row"></div>');
